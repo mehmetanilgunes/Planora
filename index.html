@@ -1,0 +1,1465 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#401021">
+  <title>Planora — Ajandam & Vision Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine:#401021; --wine-deep:#260914; --wine-soft:#70243d;
+      --paper:#f3ecdc; --paper-light:#fcf8ee; --paper-dark:#e5d7bd;
+      --ink:#321822; --muted:#8d7a70; --gold:#bd9d67; --rose:#c89191;
+      --on-wine:#f3ecdc; --wine-muted:#d4c6b8; --on-gold:#260914; --on-paper:#321822;
+      --shadow:0 18px 50px rgba(48,13,27,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--wine-deep);color:var(--on-wine);font-family:"DM Sans",sans-serif}
+    button,input,textarea{font:inherit}button{cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+    .app{min-height:100vh;display:grid;grid-template-columns:244px minmax(0,1fr)}
+    .sidebar{position:sticky;top:0;height:100vh;padding:28px 20px 22px;background:linear-gradient(155deg,var(--wine),var(--wine-deep));color:var(--on-wine);display:flex;flex-direction:column;z-index:5}
+    .brand{display:flex;align-items:center;gap:12px;margin:0 8px 40px;font:500 24px "Playfair Display",serif;letter-spacing:.01em}
+    .brand-mark{display:block;width:auto;height:auto;border:0;border-radius:0;color:#fff;background:transparent;font:400 44px "Great Vibes",cursive;letter-spacing:0;text-align:center}
+    .nav-label{margin:0 12px 12px;color:var(--wine-muted);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+    .nav-list{display:grid;gap:5px}
+    .nav-item{width:100%;border:0;border-radius:9px;padding:12px;color:var(--wine-muted);background:transparent;text-align:left;font-size:13px;transition:background .25s,color .25s}
+    .nav-item span{display:inline-block;width:28px;color:var(--accent-on-wine,var(--gold));font-size:15px}
+    .nav-item .label{width:auto;color:inherit;font-size:inherit}
+    .nav-item:hover,.nav-item.active{color:var(--on-wine);background:rgba(255,255,255,.09)}
+    .year-switch{margin-top:auto;border-top:1px solid rgba(255,255,255,.13);padding:17px 4px 0}
+    .year-row{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+    .year-row button{width:30px;height:30px;border:1px solid rgba(255,255,255,.2);border-radius:50%;color:var(--on-wine);background:transparent;transition:.2s}
+    .year-row button:hover{background:var(--wine-soft)}
+    .privacy-button{width:100%;margin-top:14px;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px;color:var(--on-wine);background:rgba(255,255,255,.06);font-size:12px}
+    .privacy-button:hover{background:rgba(255,255,255,.12)}
+    .side-note{margin:20px 8px 0;color:var(--wine-muted);font-size:10px;line-height:1.6}
+    .user-profile{display:flex;align-items:center;gap:10px;margin-top:22px;padding:12px 8px 0;border-top:1px solid rgba(255,255,255,.13)}
+    .profile-avatar{display:grid;width:35px;height:35px;flex:none;overflow:hidden;place-items:center;border:1px solid var(--accent-on-wine,var(--gold));border-radius:50%;color:var(--on-wine);font:16px "Playfair Display",serif}
+    .profile-avatar img,.profile-photo-preview img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+    .user-profile-copy{min-width:0;flex:1}
+    .user-profile-copy strong,.user-profile-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .user-profile-copy strong{font-size:11px}.user-profile-copy small{margin-top:3px;color:var(--wine-muted);font-size:9px}
+    .profile-shortcut{border:0;color:var(--wine-muted);background:transparent}
+    main{min-width:0;min-height:100vh;background-color:var(--wine-deep);background-image:linear-gradient(rgba(243,236,220,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(243,236,220,.025) 1px,transparent 1px);background-size:28px 28px}
+    .page{display:none;min-height:100vh;padding:38px clamp(18px,4vw,58px) 56px;animation:pageIn .45s ease both}
+    .page.active{display:block}
+    @keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px}
+    .eyebrow{margin:0 0 8px;color:#d0ad78;font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase}
+    h1,h2,h3{font-family:"Playfair Display",Georgia,serif;font-weight:400}
+    h1{margin:0;color:var(--on-wine);font-size:clamp(38px,5vw,62px);letter-spacing:-.04em;line-height:1}
+    h2{margin:0;font-size:28px}
+    .head-actions{display:flex;gap:8px}
+    .button{border:1px solid rgba(243,236,220,.24);border-radius:999px;padding:10px 15px;color:var(--on-wine);background:rgba(255,255,255,.07);font-size:12px;font-weight:700;transition:transform .2s,background .2s}
+    .button:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
+    .button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .button.primary{border-color:var(--gold);color:var(--on-gold);background:var(--gold)}
+    .button.primary:hover{filter:brightness(.93)}
+    .board-frame{position:relative;isolation:isolate;min-height:calc(100vh - 170px);overflow:hidden;border:18px ridge #c39b61;border-radius:7px;background-color:#bd8551;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)' opacity='.38'/%3E%3C/svg%3E"),radial-gradient(ellipse at 18% 22%,rgba(246,204,145,.32),transparent 38%),radial-gradient(ellipse at 76% 74%,rgba(105,56,28,.2),transparent 44%),repeating-linear-gradient(12deg,rgba(89,52,29,.075) 0 1px,transparent 1px 7px);background-size:180px 180px,auto,auto,auto;box-shadow:inset 0 0 0 3px rgba(255,228,176,.3),inset 0 0 20px 8px rgba(78,43,22,.3),0 18px 46px rgba(10,4,8,.35)}
+    .board-frame:after{position:absolute;z-index:0;inset:0;border:5px solid rgba(89,55,31,.18);content:"";pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(58,30,17,.22))}
+    .board-card{position:absolute;z-index:1;width:min(240px,34vw);margin:0;padding:8px 8px 27px;color:var(--on-paper);background:linear-gradient(160deg,var(--paper-light),var(--paper));box-shadow:0 2px 3px rgba(45,24,17,.16),0 13px 22px rgba(40,19,15,.3);touch-action:none;cursor:grab;user-select:none;transition:box-shadow .25s,filter .25s}
+    .board-card:active{cursor:grabbing}
+    .board-card:hover{z-index:4;box-shadow:0 3px 5px rgba(45,24,17,.16),0 20px 32px rgba(30,14,12,.38);filter:saturate(1.05)}
+    .board-card.board-selected{outline:2px solid var(--gold);outline-offset:3px}
+    .board-card img{display:block;width:100%;height:166px;object-fit:cover;pointer-events:none}
+    .board-card figcaption{min-height:25px;margin:10px 5px 0;font:14px "Playfair Display",serif;color:var(--on-paper);outline:none;cursor:text;user-select:text}
+    .board-card .pin{position:absolute;z-index:2;top:-7px;left:50%;width:15px;height:15px;border:1px solid #72223d;border-radius:50%;background:radial-gradient(circle at 32% 26%,#f6c2b9 0 8%,#cf6474 24%,#801b39 62%,#390b1d 100%);box-shadow:1px 2px 2px #38131d88,inset 1px 1px 2px #ffffff66;transform:translateX(-50%)}
+    .board-card.quote{width:min(230px,35vw);padding:26px 23px 24px;color:var(--on-wine);background:var(--wine);font:italic 23px/1.2 "Playfair Display",serif}
+    .board-card.quote .pin{background:radial-gradient(circle at 35% 30%,#f0d7a3,#ae7541 65%,#643817);border-color:#754a25}
+    .board-card.quote small{display:block;margin-top:16px;color:var(--wine-muted);font:700 9px "DM Sans",sans-serif;letter-spacing:.17em;text-transform:uppercase}
+    .board-sticker{position:absolute;z-index:2;display:grid;place-items:center;min-width:58px;min-height:58px;font-size:47px;filter:drop-shadow(0 5px 4px #46132b55);touch-action:none;cursor:grab;user-select:none;animation:stickerFloat 4.5s ease-in-out infinite}
+    .board-sticker:active{cursor:grabbing}
+    .board-sticker.board-selected{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
+    .board-item-actions{position:absolute;z-index:12;display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px;color:var(--on-wine);background:var(--wine);box-shadow:0 7px 18px rgba(20,5,12,.34);white-space:nowrap}
+    .board-item-actions button{border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 11px;color:var(--on-wine);background:rgba(255,255,255,.08);font-size:11px;font-weight:700}
+    .board-item-actions button:hover,.board-item-actions button[aria-pressed="true"]{background:var(--wine-soft)}
+    .board-item-actions .delete-board-item{border-color:#e4a4a4;color:#fff4f0;background:#843747}
+    .board-item-actions .delete-board-item:hover{background:#a44756}
+    .board-actions-hint{padding:0 5px;color:var(--wine-muted);font-size:9px}
+    @keyframes stickerFloat{0%,100%{margin-top:0}50%{margin-top:-5px}}
+    .board-sticker.photo-sticker{width:94px;height:94px;min-width:0;min-height:0;border:4px solid white;border-radius:50%;overflow:hidden;background:white}
+    .board-sticker.photo-sticker img{width:100%;height:100%;object-fit:cover}
+    .board-empty{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#795f54}
+    .board-empty strong{display:block;margin-bottom:8px;font:24px "Playfair Display",serif}
+    .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+    .book-card{position:relative;min-height:225px;overflow:hidden;border:1px solid rgba(64,16,33,.12);border-radius:8px;padding:22px;color:var(--book-text,var(--on-wine));background:linear-gradient(145deg,var(--book-cover,var(--wine)),var(--book-deep,var(--wine-deep)));box-shadow:0 12px 28px rgba(12,4,8,.25);transition:transform .25s,box-shadow .25s}
+    .book-card:hover{transform:translateY(-4px) rotate(-.5deg);box-shadow:0 18px 36px rgba(12,4,8,.35)}
+    .book-card:before{position:absolute;top:0;bottom:0;left:14px;width:1px;content:"";background:rgba(222,190,143,.35);box-shadow:4px 0 rgba(255,255,255,.045)}
+    .book-card:after{position:absolute;right:-28px;bottom:-38px;width:130px;height:130px;border:1px solid rgba(218,182,129,.22);border-radius:50%;content:"";box-shadow:0 0 0 12px rgba(218,182,129,.04),0 0 0 26px rgba(218,182,129,.035)}
+    .book-icon{display:grid;width:44px;height:52px;place-items:center;margin-bottom:20px;border:1px solid rgba(226,194,146,.55);border-radius:3px;color:#e5c597;font-size:19px}
+    .book-card h3{margin:0 0 8px;font-size:23px}
+    .book-card p{margin:0 0 19px;color:var(--book-muted,var(--wine-muted));font-size:11px}
+    .book-card button{position:relative;z-index:1;border:1px solid rgba(237,221,195,.45);border-radius:999px;padding:8px 13px;color:var(--book-text,var(--on-wine));background:rgba(255,255,255,.06);font-size:11px}
+    .book-card-actions{position:relative;z-index:1;display:flex;align-items:center;gap:8px}
+    .book-card .delete-book{border-color:#e4a4a4;color:#fff4f0;background:#843747}
+    .book-card .delete-book:hover{background:#a44756}
+    .book-empty{grid-column:1/-1;padding:52px 20px;border:1px dashed rgba(237,221,195,.28);border-radius:10px;color:var(--on-wine);text-align:center}
+    .journal-editor{display:none}
+    .journal-editor.open{display:block;animation:pageIn .35s ease both}
+    .journal-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .journal-paper{--journal-paper:#f4ead5;max-width:900px;margin:0 auto;border-radius:4px;padding:clamp(20px,5vw,54px);color:#321822;background:repeating-linear-gradient(transparent 0 31px,rgba(106,73,53,.13) 31px 32px),linear-gradient(110deg,#fff,var(--journal-paper));box-shadow:0 18px 42px rgba(10,4,8,.28)}
+    .journal-paper[data-paper="rose"]{--journal-paper:#f1dede}
+    .journal-paper[data-paper="sage"]{--journal-paper:#e1eadc}
+    .journal-paper[data-paper="sky"]{--journal-paper:#dce9ef}
+    .journal-paper[data-paper="lavender"]{--journal-paper:#e8e0ef}
+    .journal-paper[data-paper="sand"]{--journal-paper:#ead7b7}
+    .journal-paper h2{margin-bottom:20px;color:#401021;font-size:30px}
+    .journal-date{max-width:240px;border:1px solid rgba(64,16,33,.15);border-radius:6px;padding:9px;color:#321822;background:#fffaf0}
+    .journal-entry{width:100%;min-height:300px;border:0;outline:0;padding:0;color:#43343a;background:transparent;resize:vertical;font:16px/32px "Playfair Display",serif}
+    .journal-history{display:grid;gap:8px;max-width:900px;margin:18px auto 0}
+    .journal-history button{border:1px solid rgba(237,221,195,.2);border-radius:7px;padding:11px 14px;color:var(--on-wine);background:rgba(255,255,255,.055);text-align:left}
+    .journal-history button:hover{background:rgba(255,255,255,.12)}
+    .book-empty-state{padding:42px 18px;text-align:center;color:var(--on-wine)}
+    .profile-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .profile-panel{border:1px solid rgba(64,16,33,.1);border-radius:12px;padding:22px;color:var(--on-paper);background:var(--paper-light);box-shadow:var(--shadow)}
+    .profile-panel h2{margin-bottom:8px;font-size:25px}
+    .profile-panel>p{margin:0 0 18px;color:var(--muted);font-size:12px;line-height:1.6}
+    .profile-field{display:block;margin:14px 0;color:var(--on-paper);font-size:11px;font-weight:700}
+    .profile-input{display:block;width:100%;margin-top:7px;border:1px solid rgba(64,16,33,.17);border-radius:7px;padding:10px 11px;color:var(--ink);background:var(--paper-light);font-size:13px}
+    .profile-avatar-editor{display:flex;align-items:center;gap:14px;margin:17px 0}
+    .profile-photo-preview{display:grid;width:64px;height:64px;flex:none;overflow:hidden;place-items:center;border:1px solid rgba(64,16,33,.2);border-radius:50%;color:var(--on-paper);background:var(--paper);font:24px "Playfair Display",serif}
+    .profile-photo-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .profile-photo-actions small{flex-basis:100%;color:var(--muted);font-size:10px}
+    .profile-photo-button{border:1px solid rgba(64,16,33,.18);border-radius:999px;padding:8px 11px;color:var(--on-paper);background:var(--paper);font-size:11px}
+    .consent-row{display:flex;align-items:flex-start;gap:8px;margin:17px 0;color:var(--muted);font-size:11px;line-height:1.6}
+    .consent-row input{margin-top:3px;accent-color:var(--wine)}
+    .palette-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .palette-preset{display:flex;align-items:center;gap:9px;border:1px solid rgba(64,16,33,.12);border-radius:8px;padding:9px;color:var(--on-paper);background:var(--paper-light);text-align:left;font-size:11px}
+    .palette-preset.active{border-color:var(--wine);box-shadow:0 0 0 1px var(--wine)}
+    .swatch-set{display:flex;flex:none}
+    .swatch-set i{width:16px;height:16px;border:1px solid rgba(0,0,0,.1);border-radius:50%;margin-left:-3px}
+    .custom-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px;padding-top:15px;border-top:1px solid rgba(64,16,33,.1)}
+    .custom-color{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:8px;color:#66534b;font-size:10px}
+    .custom-color input{width:34px;height:34px;border:0;border-radius:7px;padding:2px;background:var(--paper-light);cursor:pointer}
+    .privacy-panel{grid-column:1/-1}
+    .privacy-panel details{border-top:1px solid rgba(64,16,33,.12);padding-top:14px}
+    .privacy-panel summary{color:var(--on-paper);font-size:13px;font-weight:700;cursor:pointer}
+    .privacy-panel ul{padding-left:18px;color:var(--muted);font-size:11px;line-height:1.8}
+    .privacy-panel .legal-note{margin-top:14px;border-left:3px solid var(--gold);padding:10px 12px;color:var(--on-paper);background:var(--paper);font-size:10px;line-height:1.6}
+    .profile-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+    .danger-button{border:1px solid #a34a55;border-radius:999px;padding:9px 13px;color:#8f2938;background:#fff8f4;font-size:11px}
+    .cover-options{width:100%;border:1px solid rgba(255,255,255,.17);border-radius:7px;padding:10px;color:var(--on-wine);background:rgba(255,255,255,.075);font-size:12px}
+    .journal-appearance{display:flex;align-items:center;gap:8px;margin:-12px 0 28px auto;max-width:260px;color:#321822;font-size:10px}
+    .journal-appearance label{flex:none}
+    .journal-appearance .cover-options{border-color:rgba(64,16,33,.16);padding:7px;color:#321822;background:rgba(255,255,255,.45)}
+    .journal-paper .eyebrow{color:#8e6d3e}
+    .calendar-layout{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start}
+    .calendar-card,.entry-card,.studio-card{border:1px solid rgba(64,16,33,.08);border-radius:13px;background:var(--paper-light);color:var(--on-paper);box-shadow:0 12px 36px rgba(64,16,33,.075)}
+    .calendar-card{padding:18px}
+    .calendar-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .calendar-top button{width:34px;height:34px;border:1px solid rgba(64,16,33,.1);border-radius:50%;color:var(--on-paper);background:transparent;font-size:18px}
+    .weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+    .weekday{text-align:center;padding:9px 2px;color:var(--muted);font-size:10px;font-weight:700}
+    .calendar-day{position:relative;min-height:69px;border:0;border-top:1px solid rgba(64,16,33,.07);border-right:1px solid rgba(64,16,33,.04);padding:8px;text-align:left;color:var(--on-paper);background:transparent}
+    .calendar-day:hover{background:var(--paper)}
+    .calendar-day.outside{color:var(--muted)}
+    .calendar-day.today:before{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;content:"";background:var(--wine-soft)}
+    .calendar-day.selected{box-shadow:inset 0 0 0 2px var(--wine);background:var(--paper)}
+    .calendar-day .event-dot{position:absolute;right:8px;bottom:8px;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+    .day-panel{padding:22px;border-radius:13px;color:var(--on-wine);background:linear-gradient(150deg,var(--wine),var(--wine-deep));box-shadow:var(--shadow)}
+    .day-panel .eyebrow{color:var(--wine-muted)}
+    .day-panel h2{margin:4px 0 18px;color:var(--on-wine);font-size:25px}
+    .field-label{display:block;margin:16px 0 7px;color:var(--wine-muted);font-size:9px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+    .field{width:100%;border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:10px 11px;color:var(--on-wine);background:rgba(255,255,255,.075);font-size:13px}
+    .field::placeholder{color:var(--wine-muted)}
+    textarea.field{min-height:85px;resize:vertical}
+    .mood-row{display:flex;gap:8px}
+    .mood{flex:1;border:1px solid rgba(255,255,255,.16);border-radius:7px;padding:8px 2px;color:var(--on-wine);background:rgba(255,255,255,.06);font-size:20px;transition:.2s}
+    .mood.selected,.mood:hover{border-color:var(--gold);background:var(--wine-soft)}
+    .habit-row{display:flex;align-items:center;gap:9px;margin:9px 0;color:var(--on-wine);font-size:12px}
+    .habit-row input{accent-color:var(--gold)}
+    .medicine-row{display:grid;grid-template-columns:20px minmax(0,1fr) 32px;gap:6px;margin-bottom:7px;align-items:center}
+    .medicine-row input:not([type="checkbox"]){min-width:0;width:100%;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:8px;color:var(--on-wine);background:rgba(255,255,255,.07);font-size:12px}
+    .medicine-row input[type="checkbox"]{accent-color:var(--gold)}
+    .medicine-row button{border:0;border-radius:6px;color:var(--on-wine);background:rgba(255,255,255,.1)}
+    .add-medicine{border:0;padding:4px 0;color:var(--wine-muted);background:transparent;font-size:11px}
+    .save-day{width:100%;margin-top:16px;border:0;border-radius:8px;padding:11px;color:var(--on-gold);background:var(--gold);font-size:12px;font-weight:700}
+    .save-day:hover{filter:brightness(.93)}
+    .day-action-row{display:flex;grid-column:1/-1;gap:8px;margin-top:16px}
+    .day-action-row .save-day{flex:1;margin-top:0}
+    .clear-day-note{flex:none;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:10px 12px;color:var(--on-wine);background:rgba(255,255,255,.07);font-size:11px}
+    .clear-day-note:hover{background:rgba(255,255,255,.14)}
+    .studio-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+    .studio-card{padding:22px}
+    .studio-card h2{margin-bottom:8px;font-size:24px}
+    .studio-card p{margin:0 0 17px;color:var(--muted);font-size:12px;line-height:1.6}
+    .upload-box{position:relative;display:grid;min-height:135px;place-items:center;border:1px dashed #b99b6f;border-radius:9px;padding:18px;text-align:center;color:var(--on-paper);background:var(--paper-light);cursor:pointer;transition:background .2s}
+    .upload-box:hover{background:var(--paper)}
+    .upload-box input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+    .upload-box b{display:block;margin-bottom:5px;color:var(--on-paper);font-size:13px}
+    .upload-options{display:flex;gap:8px;justify-content:center;margin-top:12px}
+    .photo-preview{display:flex;align-items:center;gap:12px;margin-top:14px;padding:9px;border:1px solid rgba(64,16,33,.1);border-radius:8px;background:var(--paper-light)}
+    .photo-preview img{width:58px;height:58px;border-radius:6px;object-fit:cover}
+    .photo-preview span{min-width:0;flex:1;overflow:hidden;color:var(--on-paper);font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+    .photo-preview button{border:0;border-radius:6px;padding:7px 9px;color:var(--on-paper);background:var(--paper);font-size:11px}
+    .sticker-grid{display:flex;flex-wrap:wrap;gap:8px}
+    .sticker-button{width:48px;height:48px;border:1px solid rgba(64,16,33,.1);border-radius:9px;background:#fff9ef;font-size:24px;transition:transform .2s,background .2s}
+    .sticker-button:hover{transform:rotate(-7deg) scale(1.08);background:#f1e3cc}
+    .note-sticker-input{width:100%;margin:16px 0 9px;border:1px solid rgba(64,16,33,.14);border-radius:8px;padding:10px;color:var(--on-paper);background:var(--paper-light);resize:vertical;font-size:12px}
+    .studio-card .button:not(.primary){color:var(--on-paper);border-color:rgba(64,16,33,.18);background:var(--paper)}
+    .studio-card .button.primary{color:var(--on-wine);border-color:var(--wine);background:var(--wine)}
+    .studio-card .field-label{color:var(--muted)}
+    .helper{margin-top:15px!important;font-size:10px!important}
+    .modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:20px;background:#1f0714d9;backdrop-filter:blur(8px)}
+    .modal.open{display:grid}
+    .modal-card{width:min(420px,100%);padding:28px;border:1px solid #ffffff22;border-radius:15px;color:var(--on-wine);background:var(--wine);box-shadow:0 25px 80px #16050c88}
+    .modal-card h2{margin:4px 0 10px;color:var(--on-wine);font-size:27px}
+    .modal-card p{color:var(--wine-muted);font-size:12px;line-height:1.6}
+    .modal-card .field{margin:8px 0}
+    .modal-card .field-label{color:var(--wine-muted)}
+    .book-password-toggle{display:flex;align-items:center;gap:9px;margin:12px 0;color:var(--on-wine);font-size:12px}
+    .book-password-toggle input{accent-color:var(--gold)}
+    .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+    .modal-actions button{border:1px solid #ffffff35;border-radius:7px;padding:9px 14px;color:var(--on-wine);background:transparent;font-size:12px}
+    .modal-actions .confirm{border-color:var(--paper);color:var(--on-paper);background:var(--paper);font-weight:700}
+    .lock-screen{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:20px;color:var(--on-wine);background:var(--wine-deep)}
+    .lock-screen.open{display:grid}
+    .lock-box{width:min(390px,100%);padding:34px;border:1px solid #ffffff20;border-radius:16px;background:#ffffff0b;text-align:center;backdrop-filter:blur(12px)}
+    .lock-box .brand-mark{margin:0 auto 18px;width:auto;height:auto;font-size:44px}
+    .lock-box h2{color:var(--on-wine);font-size:30px}
+    .lock-box p{color:var(--wine-muted);font-size:12px;line-height:1.7}
+    .lock-box .field{margin:12px 0}
+    .lock-box .button{width:100%;color:var(--on-paper);background:var(--paper)}
+    .toast{position:fixed;right:20px;bottom:20px;z-index:50;max-width:min(360px,calc(100vw - 40px));border-radius:9px;padding:12px 16px;color:var(--on-wine);background:var(--wine);font-size:12px;box-shadow:var(--shadow);opacity:0;transform:translateY(18px);pointer-events:none;transition:.3s}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .mobile-toolbar{display:none}
+    .hidden{display:none!important}
+    .mobile-toolbar button{min-width:34px;height:34px;border:1px solid rgba(243,236,220,.25);border-radius:999px;color:var(--on-wine);background:rgba(255,255,255,.07)}
+    .mobile-toolbar strong{min-width:42px;text-align:center;font-size:12px}
+    @media(max-width:900px){.app{grid-template-columns:76px minmax(0,1fr)}.sidebar{padding:22px 10px}.brand{justify-content:center;margin:0 0 32px}.brand-name,.nav-label,.nav-item .label,.year-switch,.side-note,.user-profile{display:none}.nav-item{text-align:center;padding:12px 4px;font-size:0}.nav-item span{width:auto;font-size:18px}.calendar-layout{grid-template-columns:1fr}.day-panel{order:-1;display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.day-panel>.eyebrow,.day-panel>h2,.day-panel>.save-day{grid-column:1/-1}.board-frame{min-height:720px}.mobile-toolbar{display:flex;align-items:center;gap:8px;margin:-8px 0 18px}.mobile-toolbar .lock-mobile{margin-left:auto;padding:0 12px}.profile-layout{grid-template-columns:1fr}.privacy-panel{grid-column:auto}}
+    @media(max-width:560px){.app{display:block}.sidebar{position:fixed;inset:auto 0 0;width:100%;height:64px;padding:5px 8px;flex-direction:row;align-items:center}.brand,.year-switch,.side-note,.nav-label,.user-profile{display:none}.nav-list{width:100%;grid-template-columns:repeat(5,1fr);gap:3px}.nav-item{padding:7px 1px;font-size:9px;text-align:center}.nav-item span{display:block;margin:0 auto 2px;font-size:15px}.nav-item .label{display:inline;width:0;height:0;overflow:hidden;font-size:0}.page{min-height:calc(100vh - 64px);padding:24px 12px 84px}.page-head{align-items:flex-start;margin-bottom:20px}.page-head h1{font-size:37px}.head-actions .button:not(.primary){display:none}.board-frame{min-height:640px;border-width:8px}.board-card{width:min(190px,53vw)}.board-card img{height:130px}.board-card.quote{width:min(185px,54vw);padding:21px 17px;font-size:20px}.board-sticker{font-size:38px}.calendar-card{padding:8px}.calendar-day{min-height:52px;padding:6px 4px;font-size:12px}.weekday{font-size:9px}.day-panel{padding:16px;grid-template-columns:1fr}.day-panel>.eyebrow,.day-panel>h2,.day-panel>.save-day{grid-column:1}.studio-grid{grid-template-columns:1fr}.page-head .head-actions{display:none}#booksPage .page-head .head-actions{display:flex}.profile-layout{gap:11px}.profile-panel{padding:17px}.palette-presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:900px){.brand-mark{font-size:14px}}
+    @media(max-width:560px){.sidebar{height:88px;padding:4px 8px;flex-direction:column;justify-content:flex-start}.brand{display:flex;width:100%;justify-content:center;margin:0 0 2px}.brand-mark{font-size:20px}.nav-list{flex:1}.nav-item{padding:3px 1px}.page{min-height:calc(100vh - 88px);padding-bottom:108px}}
+    @media(max-width:560px){.board-item-actions{gap:3px;padding:4px}.board-item-actions button{padding:7px 8px;font-size:10px}.board-actions-hint{padding:0 2px;font-size:8px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">Planora</span></div>
+      <p class="nav-label">Kişisel alanın</p>
+      <nav class="nav-list" aria-label="Ana menü">
+        <button class="nav-item active" data-page="boardPage"><span>✦</span><span class="label">Vision board</span></button>
+        <button class="nav-item" data-page="calendarPage"><span>▦</span><span class="label">Ajandam</span></button>
+        <button class="nav-item" data-page="booksPage"><span>▤</span><span class="label">Günlükler</span></button>
+        <button class="nav-item" data-page="studioPage"><span>✿</span><span class="label">Fotoğraf & sticker</span></button>
+        <button class="nav-item" data-page="profilePage"><span>◉</span><span class="label">Profil & görünüm</span></button>
+      </nav>
+      <div class="user-profile" id="userProfile">
+        <span class="profile-avatar" id="profileAvatar"></span>
+        <span class="user-profile-copy"><strong id="sidebarProfileName">Profil oluştur</strong><small>Bu cihazda saklanır</small></span>
+        <button class="profile-shortcut" id="profileShortcut" aria-label="Profili aç">›</button>
+      </div>
+      <div class="year-switch">
+        <div class="year-row"><button id="prevYear" aria-label="Önceki yıl">‹</button><strong id="yearLabel"></strong><button id="nextYear" aria-label="Sonraki yıl">›</button></div>
+        <button class="privacy-button" id="privacyButton">♧ &nbsp; Gizlilik ayarları</button>
+      </div>
+      <p class="side-note">Biraz yavaşla.<br>Bugün de kendine ait.<br><br>Kayıtlar bu tarayıcıda saklanır.</p>
+    </aside>
+
+    <main>
+      <section class="page active" id="boardPage">
+        <header class="page-head">
+          <div><p class="eyebrow">Hayallerini görünür kıl</p><h1 id="boardTitle">Benim vizyon panom</h1></div>
+          <div class="head-actions"><button class="button" id="clearBoard">Tümünü temizle</button><button class="button primary" id="openStudio">＋ Bir şey ekle</button></div>
+        </header>
+        <div class="mobile-toolbar" aria-label="Mobil pano ayarları"><button id="mobilePrevYear" aria-label="Önceki yıl">‹</button><strong id="mobileYearLabel"></strong><button id="mobileNextYear" aria-label="Sonraki yıl">›</button><button id="mobileClearBoard" aria-label="Tümünü temizle" title="Tümünü temizle">⌫</button><button class="lock-mobile" id="mobilePrivacy">♧ Gizlilik</button></div>
+        <div class="board-frame" id="board" aria-label="Sürüklenebilir vision board"></div>
+      </section>
+
+      <section class="page" id="calendarPage">
+        <header class="page-head"><div><p class="eyebrow">Her gün küçük bir başlangıç</p><h1>Günlük ajandam</h1></div></header>
+        <div class="calendar-layout">
+          <div class="calendar-card">
+            <div class="calendar-top"><button id="prevMonth" aria-label="Önceki ay">‹</button><h2 id="monthTitle"></h2><button id="nextMonth" aria-label="Sonraki ay">›</button></div>
+            <div class="weekdays"><div class="weekday">Pzt</div><div class="weekday">Sal</div><div class="weekday">Çar</div><div class="weekday">Per</div><div class="weekday">Cum</div><div class="weekday">Cmt</div><div class="weekday">Paz</div></div>
+            <div class="calendar-days" id="calendarDays"></div>
+          </div>
+          <section class="day-panel">
+            <p class="eyebrow" id="selectedLong"></p><h2 id="selectedTitle"></h2>
+            <label class="field-label" for="dayNote">Günlük not</label><textarea class="field" id="dayNote" placeholder="Aklından geçenleri buraya bırak..."></textarea>
+            <label class="field-label">Bugünkü ruh halim</label><div class="mood-row" id="moodRow"><button class="mood" data-mood="😊" aria-label="İyi">😊</button><button class="mood" data-mood="🙂" aria-label="Sakin">🙂</button><button class="mood" data-mood="😐" aria-label="Normal">😐</button><button class="mood" data-mood="😔" aria-label="Zor">😔</button></div>
+            <label class="field-label">Kendime iyi baktım</label>
+            <label class="habit-row"><input type="checkbox" id="water"> Su içtim</label>
+            <label class="habit-row"><input type="checkbox" id="movement"> Biraz hareket ettim</label>
+            <label class="field-label">İlaç hatırlatmalarım</label><div id="medicineList"></div><button class="add-medicine" id="addMedicine">＋ İlaç ekle</button>
+            <div class="day-action-row"><button class="clear-day-note" id="deleteDayNote" type="button" aria-label="Seçili günün notunu sil">Notu sil</button><button class="save-day" id="saveDay">Günü kaydet</button></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="booksPage">
+        <header class="page-head" id="booksHeader">
+          <div><p class="eyebrow">Kendine ait sayfalar</p><h1>Günlük kitaplarım</h1></div>
+          <div class="head-actions"><button class="button primary" id="createBook">＋ Yeni günlük</button></div>
+        </header>
+        <div class="book-grid" id="bookLibrary"></div>
+        <section class="journal-editor" id="journalEditor">
+          <div class="journal-top"><button class="button" id="backToBooks">← Kitaplığım</button><button class="button" id="lockBook">Kitabı kilitle</button></div>
+          <div class="journal-paper" id="journalPaper">
+            <div class="journal-appearance"><label for="journalPaperSelect">Sayfa zemini</label><select class="cover-options" id="journalPaperSelect"><option value="cream">İpek kremi</option><option value="rose">Pudra gülü</option><option value="sage">Adaçayı</option><option value="sky">Gökyüzü</option><option value="lavender">Lavanta</option><option value="sand">Kum</option></select></div>
+            <p class="eyebrow">Kişisel günlüğün</p><h2 id="journalBookTitle"></h2>
+            <input class="journal-date" id="journalDate" type="date" aria-label="Günlük tarihi">
+            <textarea class="journal-entry" id="journalEntry" maxlength="12000" placeholder="Bugünün hikâyesini buraya yaz..."></textarea>
+            <button class="button primary" id="saveJournal">Sayfayı kaydet</button>
+          </div>
+          <div class="journal-history" id="journalHistory"></div>
+        </section>
+      </section>
+
+      <section class="page" id="studioPage">
+        <header class="page-head"><div><p class="eyebrow">Kendi küçük kolajın</p><h1>Yaratıcı köşem</h1></div></header>
+        <div class="studio-grid">
+          <section class="studio-card">
+            <h2>Fotoğrafını ekle</h2><p>Fotoğrafını panona iliştir, küçük notunu ekle. Fotoğraflar bu tarayıcıda saklanır.</p>
+            <label class="upload-box" for="photoInput"><span><b>＋ Cihazından bir fotoğraf seç</b>JPG, PNG, WEBP · 8 MB'a kadar</span><input id="photoInput" type="file" accept="image/*"></label>
+            <div class="photo-preview hidden" id="photoPreview"><img id="photoPreviewImage" alt="Panoya eklenecek fotoğrafın önizlemesi"><span id="photoFileName"></span><button type="button" id="removePhoto">Kaldır</button></div>
+            <div class="upload-options"><button class="button primary" id="addPhotoCard" disabled>Panoya fotoğraf olarak ekle</button><button class="button" id="addPhotoSticker" disabled>Foto-sticker yap</button></div>
+          </section>
+
+          <section class="studio-card">
+            <h2>Bir sticker seç</h2><p>Pano üzerinde istediğin yere sürükleyip bırak.</p>
+            <div class="sticker-grid">
+              <button class="sticker-button" data-sticker="♡" aria-label="Kalp">♡</button><button class="sticker-button" data-sticker="✿" aria-label="Çiçek">✿</button><button class="sticker-button" data-sticker="✦" aria-label="Yıldız">✦</button><button class="sticker-button" data-sticker="☾" aria-label="Ay">☾</button><button class="sticker-button" data-sticker="☁" aria-label="Bulut">☁</button><button class="sticker-button" data-sticker="🦋" aria-label="Kelebek">🦋</button><button class="sticker-button" data-sticker="🍒" aria-label="Kiraz">🍒</button><button class="sticker-button" data-sticker="✨" aria-label="Parıltı">✨</button>
+            </div>
+            <label class="field-label" for="noteStickerInput">Kendi pano notun</label><textarea class="note-sticker-input" id="noteStickerInput" rows="2" maxlength="120" placeholder="Kendine küçük bir not yaz..."></textarea><button class="button primary" id="addNoteSticker">Notu panoya iliştir</button>
+            <p class="helper">Her öğeyi panoda tutup sürükleyerek yerini değiştirebilirsin. Notu düzenlemek için karta dokun.</p>
+          </section>
+        </div>
+      </section>
+
+      <section class="page" id="profilePage">
+        <header class="page-head"><div><p class="eyebrow">Sana göre düzenle</p><h1>Profil & görünüm</h1></div></header>
+        <div class="profile-layout">
+          <form class="profile-panel" id="profileForm">
+            <p class="eyebrow">Yerel profil</p><h2>Bu alan sana ait</h2>
+            <p>Bu bir çevrimiçi hesap değildir. Bilgilerin ve ajandan yalnızca bu tarayıcıda saklanır; başka cihazlarla eşitlenmez.</p>
+            <label class="profile-field" for="profileName">Görünen ad<input class="profile-input" id="profileName" maxlength="60" autocomplete="name" required placeholder="Adını yaz"></label>
+            <label class="profile-field" for="profileEmail">E-posta <span>(isteğe bağlı)</span><input class="profile-input" id="profileEmail" type="email" maxlength="254" autocomplete="email" placeholder="ornek@posta.com"></label>
+            <div class="profile-avatar-editor">
+              <span class="profile-photo-preview" id="profilePhotoPreview" aria-label="Profil fotoğrafı önizlemesi"></span>
+              <div class="profile-photo-actions">
+                <input class="hidden" id="profilePhotoInput" type="file" accept="image/*">
+                <button class="profile-photo-button" id="chooseProfilePhoto" type="button">Fotoğraf ekle</button>
+                <button class="profile-photo-button hidden" id="removeProfilePhoto" type="button">Fotoğrafı kaldır</button>
+                <small>İstersen isim baş harfin yerine bir fotoğraf kullan.</small>
+              </div>
+            </div>
+            <label class="consent-row"><input id="profileConsent" type="checkbox" required><span>Yerel saklama ve dış kaynak kullanımı hakkındaki <a href="#privacyNotice">gizlilik bilgilendirmesini</a> okudum.</span></label>
+            <button class="button primary" type="submit">Profili kaydet</button>
+          </form>
+          <section class="profile-panel">
+            <p class="eyebrow">Renklerini seç</p><h2>Renk paleti</h2>
+            <p>Birbirini tamamlayan bir ana renk ve kağıt tonu, yanında zıt vurgu rengi kullanılır. Renklerin okunaklı kalması için yazı rengi otomatik ayarlanır.</p>
+            <div class="palette-presets">
+              <button type="button" class="palette-preset" data-palette="classic"><span class="swatch-set"><i style="background:#401021"></i><i style="background:#f3ecdc"></i><i style="background:#bd9d67"></i></span>Klasik bordo</button>
+              <button type="button" class="palette-preset" data-palette="ocean"><span class="swatch-set"><i style="background:#163b54"></i><i style="background:#e6f0f3"></i><i style="background:#d28b69"></i></span>Okyanus</button>
+              <button type="button" class="palette-preset" data-palette="forest"><span class="swatch-set"><i style="background:#244b3e"></i><i style="background:#eeeedd"></i><i style="background:#dc8f6e"></i></span>Orman</button>
+              <button type="button" class="palette-preset" data-palette="plum"><span class="swatch-set"><i style="background:#4d2856"></i><i style="background:#f1e7ee"></i><i style="background:#bd9d67"></i></span>Erik</button>
+            </div>
+            <div class="custom-colors">
+              <label class="custom-color"><input id="paletteWine" type="color" aria-label="Ana renk"><span>Ana renk</span></label>
+              <label class="custom-color"><input id="palettePaper" type="color" aria-label="Kağıt rengi"><span>Kağıt tonu</span></label>
+              <label class="custom-color"><input id="paletteAccent" type="color" aria-label="Vurgu rengi"><span>Zıt vurgu</span></label>
+            </div>
+          </section>
+          <section class="profile-panel privacy-panel" id="privacyNotice">
+            <p class="eyebrow">Önemli bilgiler</p><h2>Gizlilik bilgilendirmesi</h2>
+            <details open>
+              <summary>Verilerin nasıl kullanılır?</summary>
+              <ul>
+                <li>Profil adı, isteğe bağlı e-posta ve profil fotoğrafı; notlar, takvim, alışkanlıklar, ilaç hatırlatmaları, günlükler ve yüklediğin görseller bu tarayıcının yerel depolamasında tutulur. Bir sunucuya gönderilmez ve cihazlar arasında eşitlenmez.</li>
+                <li>Günlük kitabı parolası isteğe bağlıdır. Parolalı kitap içerikleri tarayıcıda AES-GCM ile şifrelenir; parolanı unutursan içerik kurtarılamaz. Uygulama kilidi de isteğe bağlıdır. Bu özellikler çevrimiçi yedekleme sağlamaz.</li>
+                <li>Arayüz Google Fonts, örnek fotoğraflar da Unsplash gibi dış kaynaklar kullanabilir. Bu kaynaklar yüklenirken ağ adresi ve tarayıcı bilgisi ilgili hizmetlere iletilebilir. Dış kaynakları istemiyorsan çevrimdışıyken kullanabilir veya yayın öncesi bunları kendi sunucunda barındırabilirsin.</li>
+                <li>Verileri bu tarayıcının site verilerini temizleyerek silebilirsin. Aşağıdaki silme işlemi Planora kayıtlarını bu cihazdaki tarayıcıdan kaldırır. Önemli içeriklerini önce dışarı aktar; bu uygulamada yedekleme yoktur.</li>
+                <li>İlaç takibi yalnızca kişisel hatırlatma amaçlıdır; tıbbi öneri sunmaz. Hassas sağlık bilgilerini kaydetmeden önce cihazının güvenliğini değerlendir.</li>
+              </ul>
+            </details>
+            <p class="legal-note">Bu metin genel bilgilendirmedir, hukuki danışmanlık veya mevzuata uygunluk garantisi değildir. Herkese açık yayından önce gerçek veri sorumlusu ve iletişim bilgilerini ekle; hedef ülkene göre gizlilik/çerez metinlerini ve uygulama yükümlülüklerini uzmanla incele.</p>
+            <div class="profile-footer"><span id="profileStatus">Profil oluşturulmadı.</span><button class="danger-button" type="button" id="deleteLocalData">Bu cihazdaki verileri sil</button></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+    <form class="modal-card" id="privacyForm">
+      <p class="eyebrow">Bu alan sana ait</p><h2 id="privacyTitle">Ajandana parola koy</h2>
+      <p id="privacyDescription">Parolan, ajanda verilerini bu tarayıcıda şifrelemek için kullanılır. Unutursan verileri kurtarmanın bir yolu yoktur.</p>
+      <input class="field" id="passwordInput" type="password" minlength="6" autocomplete="new-password" placeholder="En az 6 karakter" required>
+      <input class="field hidden" id="passwordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Parolayı tekrar yaz">
+      <div class="modal-actions"><button type="button" id="cancelPrivacy">Vazgeç</button><button class="confirm" type="submit" id="privacySubmit">Şifrelemeyi aç</button></div>
+    </form>
+  </div>
+  <div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle">
+    <form class="modal-card" id="bookForm">
+      <p class="eyebrow">Kişisel ve güvenli</p><h2 id="bookModalTitle">Yeni günlük kitabı</h2>
+      <p id="bookModalDescription">Bu kitabın sayfaları oluşturacağın parolayla şifrelenir. Parolanı unutursan içerik kurtarılamaz.</p>
+      <label class="field-label" id="bookNameLabel" for="bookName">Kitap adı</label><input class="field" id="bookName" maxlength="48" placeholder="Örn. Kendime mektuplar" required>
+      <label class="field-label" id="bookCoverLabel" for="bookCover">Kitap kapağı</label><select class="cover-options" id="bookCover"><option value="wine">Derin bordo</option><option value="rose">Gül kurusu</option><option value="sage">Adaçayı</option><option value="sky">Gece mavisi</option><option value="lavender">Erik</option><option value="sand">Kum</option></select>
+      <label class="book-password-toggle" id="bookPasswordToggle"><input id="bookUsePassword" type="checkbox"> Bu kitabı parolayla kilitle</label>
+      <label class="field-label" id="bookPasswordLabel" for="bookPassword">Kitap parolası</label><input class="field" id="bookPassword" type="password" minlength="6" autocomplete="new-password" placeholder="En az 6 karakter">
+      <label class="field-label" id="bookConfirmLabel" for="bookPasswordConfirm">Parolayı tekrar yaz</label><input class="field" id="bookPasswordConfirm" type="password" minlength="6" autocomplete="new-password" placeholder="Parolayı tekrar yaz">
+      <div class="modal-actions"><button type="button" id="cancelBook">Vazgeç</button><button class="confirm" type="submit" id="bookSubmit">Kitabı oluştur</button></div>
+    </form>
+  </div>
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-box" id="unlockForm">
+      <span class="brand-mark">Planora</span><p class="eyebrow">Güvenli kişisel alan</p><h2>Yeniden hoş geldin</h2><p>Ajandanı açmak için parolanı gir.</p>
+      <input class="field" id="unlockPassword" type="password" autocomplete="current-password" placeholder="Parolan" required>
+      <button class="button" type="submit">Ajandayı aç</button>
+    </form>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+      const DATA_KEY = "vellum.data.v1";
+      const VAULT_KEY = "vellum.vault.v1";
+      const PBKDF2_ITERATIONS = 310000;
+      const PALETTES = {
+        classic:{preset:"classic",wine:"#401021",paper:"#f3ecdc",accent:"#bd9d67"},
+        ocean:{preset:"ocean",wine:"#163b54",paper:"#e6f0f3",accent:"#d28b69"},
+        forest:{preset:"forest",wine:"#244b3e",paper:"#eeeedd",accent:"#dc8f6e"},
+        plum:{preset:"plum",wine:"#4d2856",paper:"#f1e7ee",accent:"#bd9d67"}
+      };
+      const BOOK_COVERS = {wine:"#401021",rose:"#80545c",sage:"#43624e",sky:"#284763",lavender:"#59406a",sand:"#806342"};
+      const JOURNAL_PAPERS = ["cream","rose","sage","sky","lavender","sand"];
+      const months = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+      let today = new Date();
+      let state = { boards:{}, days:{}, books:[], theme:{...PALETTES.classic} };
+      let year = today.getFullYear();
+      let monthCursor = new Date(today.getFullYear(), today.getMonth(), 1);
+      let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      let selectedMood = "";
+      let pendingPhoto = "";
+      let pendingProfilePhoto = "";
+      let selectedBoardItemId = null;
+      let moveEnabledItemId = null;
+      let cryptoKey = null;
+      let activeBookId = null;
+      let activeBookKey = null;
+      let activeBookEntries = {};
+      let activeJournalDate = dayKey(today);
+      let journalDirty = false;
+      let journalSaveTimer;
+      let bookDialogMode = "create";
+      let selectedBookId = null;
+      let toastTimer;
+      let saveQueue = Promise.resolve(true);
+      const app = $("#app"), toast = $("#toast");
+
+      function notify(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+      function dayKey(date) {
+        return [date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-");
+      }
+      function getBoard() {
+        if (!state.boards[year]) state.boards[year] = [];
+        return state.boards[year];
+      }
+      function makeId() {
+        if(crypto.randomUUID)return crypto.randomUUID();
+        return Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,"0")).join("");
+      }
+      function defaultBoard() {
+        return [
+          {id:makeId(),type:"quote",text:"“Yavaşla. Güzel şeyler zamanla büyür.”",left:5,top:58,rotate:-3},
+          {id:makeId(),type:"image",src:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=700&q=80",caption:"Kendime daha çok alan açıyorum.",left:38,top:34,rotate:2},
+          {id:makeId(),type:"sticker",text:"✿",left:78,top:56,rotate:9},
+          {id:makeId(),type:"image",src:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80",caption:"Daha fazla nefes, daha az acele.",left:61,top:340,rotate:-3},
+          {id:makeId(),type:"sticker",text:"♡",left:25,top:365,rotate:-8}
+        ];
+      }
+      async function saveState() {
+        const snapshot=JSON.stringify(state);
+        saveQueue=saveQueue.then(async()=>{
+          try {
+            if (cryptoKey) {
+              const iv = crypto.getRandomValues(new Uint8Array(12));
+              const encoded = new TextEncoder().encode(snapshot);
+              const encrypted = await crypto.subtle.encrypt({name:"AES-GCM",iv},cryptoKey,encoded);
+              const vault = JSON.parse(localStorage.getItem(VAULT_KEY));
+              vault.iv = bytesToBase64(iv);
+              vault.ciphertext = bytesToBase64(new Uint8Array(encrypted));
+              localStorage.setItem(VAULT_KEY,JSON.stringify(vault));
+            } else {
+              localStorage.setItem(DATA_KEY,snapshot);
+            }
+            return true;
+          } catch (error) {
+            console.error("Ajanda kaydedilemedi:",error);
+            notify("Kaydedilemedi. Tarayıcı depolama alanı dolmuş olabilir.");
+            return false;
+          }
+        });
+        return saveQueue;
+      }
+      function validColor(value,fallback) {
+        return typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
+      }
+      function rgb(color) {
+        const hex=color.slice(1);
+        return [0,2,4].map(index=>parseInt(hex.slice(index,index+2),16));
+      }
+      function luminance(color) {
+        const channels=rgb(color).map(channel=>{
+          const value=channel/255;
+          return value<=.04045?value/12.92:Math.pow((value+.055)/1.055,2.4);
+        });
+        return .2126*channels[0]+.7152*channels[1]+.0722*channels[2];
+      }
+      function contrastColor(color) {
+        const value=luminance(color);
+        const dark=(value+.05)/(.007+.05);
+        const light=1.05/(value+.05);
+        return dark>=light?"#260914":"#fffaf0";
+      }
+      function contrastRatio(first,second) {
+        const values=[luminance(first),luminance(second)].sort((a,b)=>b-a);
+        return (values[0]+.05)/(values[1]+.05);
+      }
+      function blend(first,second,amount) {
+        const a=rgb(first),b=rgb(second);
+        return "#"+a.map((value,index)=>Math.round(value*(1-amount)+b[index]*amount).toString(16).padStart(2,"0")).join("");
+      }
+      function applyPalette(palette,persist) {
+        const theme={
+          preset:palette&&typeof palette.preset==="string"?palette.preset:"custom",
+          wine:validColor(palette&&palette.wine,PALETTES.classic.wine),
+          paper:validColor(palette&&palette.paper,PALETTES.classic.paper),
+          accent:validColor(palette&&palette.accent,PALETTES.classic.accent)
+        };
+        const root=document.documentElement;
+        const paperLight=blend(theme.paper,"#ffffff",.16);
+        const onWine=contrastColor(theme.wine);
+        const onPaper=contrastColor(paperLight);
+        const accentOnWine=contrastRatio(theme.accent,theme.wine)>=3?theme.accent:onWine;
+        root.style.setProperty("--wine",theme.wine);
+        root.style.setProperty("--wine-deep",blend(theme.wine,"#000000",.28));
+        root.style.setProperty("--wine-soft",blend(theme.wine,onWine,.15));
+        root.style.setProperty("--paper",theme.paper);
+        root.style.setProperty("--paper-light",paperLight);
+        root.style.setProperty("--paper-dark",blend(theme.paper,"#000000",.08));
+        root.style.setProperty("--ink",onPaper);
+        root.style.setProperty("--on-paper",onPaper);
+        root.style.setProperty("--muted",blend(paperLight,onPaper,.58));
+        root.style.setProperty("--on-wine",onWine);
+        root.style.setProperty("--accent-on-wine",accentOnWine);
+        root.style.setProperty("--wine-muted",blend(theme.wine,onWine,.73));
+        root.style.setProperty("--gold",theme.accent);
+        root.style.setProperty("--rose",theme.accent);
+        root.style.setProperty("--on-gold",contrastColor(theme.accent));
+        state.theme=theme;
+        $("#paletteWine").value=theme.wine;
+        $("#palettePaper").value=theme.paper;
+        $("#paletteAccent").value=theme.accent;
+        $$(".palette-preset").forEach(button=>button.classList.toggle("active",button.dataset.palette===theme.preset));
+        return persist?saveState():Promise.resolve(true);
+      }
+      function renderProfile() {
+        const profile=state.profile||{};
+        pendingProfilePhoto=profile.photo||"";
+        $("#profileName").value=profile.name||"";
+        $("#profileEmail").value=profile.email||"";
+        $("#profileConsent").checked=!!profile.consentAt;
+        $("#sidebarProfileName").textContent=profile.name||"Profil oluştur";
+        renderProfileAvatar($("#profileAvatar"),profile.photo,profile.name);
+        updateProfilePhotoPreview();
+        $("#profileStatus").textContent=profile.name?"Profil bu cihazda kayıtlı.":"Profil oluşturulmadı.";
+      }
+      function renderProfileAvatar(element,photo,name) {
+        element.replaceChildren();
+        if(photo){
+          const image=document.createElement("img");
+          image.src=photo;
+          image.alt="Profil fotoğrafı";
+          element.appendChild(image);
+        }else element.textContent=name?name.trim().charAt(0).toLocaleUpperCase("tr-TR"):"＋";
+      }
+      function updateProfilePhotoPreview() {
+        renderProfileAvatar($("#profilePhotoPreview"),pendingProfilePhoto,$("#profileName").value);
+        $("#removeProfilePhoto").classList.toggle("hidden",!pendingProfilePhoto);
+      }
+      function bytesToBase64(bytes) {
+        let binary = "";
+        bytes.forEach(byte => binary += String.fromCharCode(byte));
+        return btoa(binary);
+      }
+      function base64ToBytes(value) {
+        const binary = atob(value);
+        return Uint8Array.from(binary, char => char.charCodeAt(0));
+      }
+      async function showPage(pageId) {
+        if(activeBookId&&pageId!=="booksPage"){
+          const locked=await lockActiveBook(false);
+          if(!locked)return;
+        }
+        $$(".page").forEach(page => page.classList.toggle("active",page.id===pageId));
+        $$(".nav-item").forEach(button => button.classList.toggle("active",button.dataset.page===pageId));
+        if (pageId==="calendarPage") renderCalendar();
+        if (pageId==="boardPage") renderBoard();
+        if (pageId==="booksPage") renderBooks();
+        if (pageId==="profilePage") renderProfile();
+      }
+      $$(".nav-item").forEach(button => button.addEventListener("click",()=>showPage(button.dataset.page)));
+      $("#openStudio").addEventListener("click",()=>showPage("studioPage"));
+      $("#profileShortcut").addEventListener("click",()=>showPage("profilePage"));
+      $("#profileForm").addEventListener("submit",async event=>{
+        event.preventDefault();
+        const name=$("#profileName").value.trim();
+        if(!name){notify("Bir görünen ad yaz.");return}
+        const previous=state.profile;
+        state.profile={
+          name,
+          email:$("#profileEmail").value.trim(),
+          photo:pendingProfilePhoto,
+          consentAt:new Date().toISOString(),
+          policyVersion:1
+        };
+        if(!await saveState()){state.profile=previous;renderProfile();return}
+        renderProfile();
+        notify("Profil bu cihazda kaydedildi.");
+      });
+      $("#profileName").addEventListener("input",updateProfilePhotoPreview);
+      $("#chooseProfilePhoto").addEventListener("click",()=>$("#profilePhotoInput").click());
+      $("#removeProfilePhoto").addEventListener("click",()=>{
+        pendingProfilePhoto="";
+        updateProfilePhotoPreview();
+        notify("Fotoğrafı kaldırmak için profili kaydet.");
+      });
+      $("#profilePhotoInput").addEventListener("change",async event=>{
+        const input=event.currentTarget;
+        const file=input.files&&input.files[0];
+        input.value="";
+        if(!file)return;
+        if(file.type&&!file.type.startsWith("image/")){notify("Lütfen bir görsel dosyası seç.");return}
+        if(file.size>8*1024*1024){notify("Fotoğraf en fazla 8 MB olabilir.");return}
+        try{
+          pendingProfilePhoto=await compressImage(file);
+          updateProfilePhotoPreview();
+          notify("Fotoğraf önizlemesi hazır. Kaydetmek için profili kaydet.");
+        }catch(error){
+          console.error("Profil fotoğrafı okunamadı:",error);
+          notify("Profil fotoğrafı açılamadı. JPG, PNG veya WEBP deneyebilirsin.");
+        }
+      });
+      $$(".palette-preset").forEach(button=>button.addEventListener("click",async()=>{
+        if(!await applyPalette(PALETTES[button.dataset.palette],true))return;
+        notify("Renk paletin kaydedildi.");
+      }));
+      async function saveCustomPalette() {
+        if(!await applyPalette({
+          preset:"custom",
+          wine:$("#paletteWine").value,
+          paper:$("#palettePaper").value,
+          accent:$("#paletteAccent").value
+        },true))return;
+        notify("Özel renk paletin kaydedildi.");
+      }
+      ["#paletteWine","#palettePaper","#paletteAccent"].forEach(selector=>$(selector).addEventListener("change",saveCustomPalette));
+      $("#deleteLocalData").addEventListener("click",async()=>{
+        if(!confirm("Bu cihazdaki Planora profilini, günlüklerini, görsellerini ve tüm ayarlarını silmek istiyor musun? Bu işlem geri alınamaz."))return;
+        try{
+          await saveQueue;
+          localStorage.removeItem(DATA_KEY);
+          localStorage.removeItem(VAULT_KEY);
+          cryptoKey=null;activeBookId=null;activeBookKey=null;activeBookEntries={};
+          state={boards:{},days:{},books:[],theme:{...PALETTES.classic}};
+          year=today.getFullYear();
+          state.boards[year]=defaultBoard();
+          applyPalette(state.theme,false);
+          renderProfile();renderBooks();renderBoard();renderCalendar();
+          $("#journalEditor").classList.remove("open");
+          $("#bookLibrary").classList.remove("hidden");
+          $("#booksHeader").classList.remove("hidden");
+          app.classList.remove("hidden");
+          $("#lockScreen").classList.remove("open");
+          notify("Bu cihazdaki Planora verileri silindi.");
+        }catch(error){
+          console.error("Planora verileri silinemedi:",error);
+          notify("Veriler silinemedi. Tarayıcı depolama erişimini kontrol et.");
+        }
+      });
+      $("#yearLabel").textContent=year;
+      $("#boardTitle").textContent=year+" · Vizyon panom";
+      if (!state.boards[year]) state.boards[year]=defaultBoard();
+
+      function renderBoard() {
+        const board=$("#board");
+        board.innerHTML="";
+        const renderedItems=[];
+        $("#yearLabel").textContent=year;
+        $("#mobileYearLabel").textContent=year;
+        $("#boardTitle").textContent=year+" · Vizyon panom";
+        const items=getBoard();
+        if(!items.some(item=>item.id===selectedBoardItemId)){
+          selectedBoardItemId=null;
+          moveEnabledItemId=null;
+        }
+        if (!items.length) {
+          const empty=document.createElement("div");
+          empty.className="board-empty";
+          empty.innerHTML="<div><strong>Bu pano senin hikâyenle dolacak.</strong><span>Fotoğraf, not ya da sticker ekleyerek başlayabilirsin.</span></div>";
+          board.appendChild(empty);
+        }
+        items.forEach(item=>{
+          const element=document.createElement(item.type==="sticker"?"div":"figure");
+          element.dataset.id=item.id;
+          element.style.left=item.left+"%";
+          element.style.top=item.top+"px";
+          element.style.transform="rotate("+item.rotate+"deg)";
+          if(item.type==="sticker"||item.type==="photoSticker"){
+            element.className="board-sticker"+(item.type==="photoSticker"?" photo-sticker":"");
+            if(item.type==="photoSticker"){
+              const image=document.createElement("img");image.src=item.src;image.alt="Kişisel fotoğraf stickerı";image.draggable=false;element.appendChild(image);
+            } else element.textContent=item.text;
+          } else if(item.type==="quote"){
+            element.className="board-card quote";
+            element.innerHTML='<span class="pin"></span><span></span><small>kendime not</small>';
+            element.children[1].textContent=item.text;
+          } else {
+            element.className="board-card";
+            const image=document.createElement("img");image.src=item.src;image.alt="Vision board fotoğrafı";image.draggable=false;
+            const pin=document.createElement("span");pin.className="pin";
+            const caption=document.createElement("figcaption");caption.contentEditable="true";caption.spellcheck=true;caption.textContent=item.caption||"Bir güzel an...";
+            caption.addEventListener("input",()=>{const current=getBoard().find(entry=>entry.id===item.id);if(current)current.caption=caption.textContent;saveState()});
+            element.append(pin,image,caption);
+          }
+          element.classList.toggle("board-selected",selectedBoardItemId===item.id);
+          element.classList.toggle("move-enabled",moveEnabledItemId===item.id);
+          attachDrag(element,item.id);
+          element.addEventListener("click",()=>selectBoardItem(item.id));
+          board.appendChild(element);
+          renderedItems.push({element,item});
+        });
+        renderBoardActions();
+        requestAnimationFrame(()=>{
+          const width=board.clientWidth,height=board.clientHeight;
+          renderedItems.forEach(({element,item})=>{
+            const left=Math.max(0,Math.min(width-element.offsetWidth,width*item.left/100));
+            const top=Math.max(0,Math.min(height-element.offsetHeight,item.top));
+            element.style.left=left+"px";
+            element.style.top=top+"px";
+          });
+          positionBoardActions();
+        });
+      }
+      function selectBoardItem(id) {
+        if(selectedBoardItemId!==id){
+          selectedBoardItemId=id;
+          moveEnabledItemId=null;
+        }
+        $$("[data-id]",$("#board")).forEach(element=>{
+          element.classList.toggle("board-selected",element.dataset.id===selectedBoardItemId);
+          element.classList.toggle("move-enabled",element.dataset.id===moveEnabledItemId);
+        });
+        renderBoardActions();
+      }
+      function renderBoardActions() {
+        const board=$("#board");
+        const existing=$(".board-item-actions",board);
+        if(existing)existing.remove();
+        if(!selectedBoardItemId)return;
+        const itemElement=$$("[data-id]",board).find(element=>element.dataset.id===selectedBoardItemId);
+        if(!itemElement)return;
+        const actions=document.createElement("div");
+        actions.className="board-item-actions";
+        actions.setAttribute("role","toolbar");
+        actions.setAttribute("aria-label","Seçili pano öğesi işlemleri");
+        actions.addEventListener("pointerdown",event=>event.stopPropagation());
+        const remove=document.createElement("button");
+        remove.type="button";
+        remove.className="delete-board-item";
+        remove.textContent="Sil";
+        remove.setAttribute("aria-label","Seçili pano öğesini sil");
+        remove.addEventListener("click",event=>{
+          event.stopPropagation();
+          deleteBoardItem(selectedBoardItemId);
+        });
+        const move=document.createElement("button");
+        move.type="button";
+        move.textContent=moveEnabledItemId===selectedBoardItemId?"Taşıma açık":"Tut & taşı";
+        move.setAttribute("aria-pressed",String(moveEnabledItemId===selectedBoardItemId));
+        move.title="Bu düğmeye dokunduktan sonra öğeyi basılı tutup sürükle.";
+        move.addEventListener("click",event=>{
+          event.stopPropagation();
+          moveEnabledItemId=moveEnabledItemId===selectedBoardItemId?null:selectedBoardItemId;
+          $$("[data-id]",board).forEach(element=>element.classList.toggle("move-enabled",element.dataset.id===moveEnabledItemId));
+          renderBoardActions();
+        });
+        const hint=document.createElement("span");
+        hint.className="board-actions-hint";
+        hint.textContent="Basılı tutup sürükle";
+        actions.append(remove,move,hint);
+        board.appendChild(actions);
+        positionBoardActions();
+      }
+      function positionBoardActions() {
+        const actions=$(".board-item-actions");
+        if(!actions)return;
+        const board=$("#board");
+        const item=$$("[data-id]",board).find(element=>element.dataset.id===selectedBoardItemId);
+        if(!item)return;
+        const boardRect=board.getBoundingClientRect();
+        const itemRect=item.getBoundingClientRect();
+        const width=actions.offsetWidth,height=actions.offsetHeight;
+        const left=Math.max(4,Math.min(board.clientWidth-width-4,itemRect.left-boardRect.left+(itemRect.width-width)/2));
+        let top=itemRect.top-boardRect.top-height-8;
+        if(top<4)top=itemRect.bottom-boardRect.top+8;
+        top=Math.max(4,Math.min(board.clientHeight-height-4,top));
+        actions.style.left=left+"px";
+        actions.style.top=top+"px";
+      }
+      async function deleteBoardItem(id) {
+        const boardYear=year;
+        const items=state.boards[boardYear]||[];
+        const index=items.findIndex(item=>item.id===id);
+        if(index<0)return;
+        const [removed]=items.splice(index,1);
+        state.boards[boardYear]=items.filter(item=>item.id!==id);
+        selectedBoardItemId=null;
+        moveEnabledItemId=null;
+        renderBoard();
+        if(!await saveState()){
+          const restored=state.boards[boardYear]||[];
+          restored.splice(Math.min(index,restored.length),0,removed);
+          state.boards[boardYear]=restored;
+          if(year===boardYear){selectedBoardItemId=id;renderBoard();}
+          return;
+        }
+        notify("Pano öğesi silindi.");
+      }
+      function attachDrag(element,id) {
+        element.addEventListener("pointerdown",event=>{
+          if(event.target.isContentEditable)return;
+          if(event.button!==undefined&&event.button!==0)return;
+          if(moveEnabledItemId!==id)return;
+          const board=$("#board").getBoundingClientRect();
+          const rect=element.getBoundingClientRect();
+          const offsetX=event.clientX-rect.left,offsetY=event.clientY-rect.top;
+          element.setPointerCapture(event.pointerId);
+          element.style.zIndex="6";
+          const move=moveEvent=>{
+            const left=Math.max(0,Math.min(board.width-element.offsetWidth,moveEvent.clientX-board.left-offsetX));
+            const top=Math.max(0,Math.min(board.height-element.offsetHeight,moveEvent.clientY-board.top-offsetY));
+            element.style.left=left+"px";
+            element.style.top=top+"px";
+            const item=getBoard().find(entry=>entry.id===id);
+            if(item){item.left=Math.round(left/board.width*10000)/100;item.top=Math.round(top); }
+            positionBoardActions();
+          };
+          const finish=()=>{
+            element.style.zIndex="";
+            element.removeEventListener("pointermove",move);
+            element.removeEventListener("pointerup",finish);
+            element.removeEventListener("pointercancel",finish);
+            saveState();
+            positionBoardActions();
+          };
+          element.addEventListener("pointermove",move);
+          element.addEventListener("pointerup",finish);
+          element.addEventListener("pointercancel",finish);
+        });
+      }
+      async function changeYear(amount) {
+        year+=amount;
+        selectedBoardItemId=null;
+        moveEnabledItemId=null;
+        if(!state.boards[year])state.boards[year]=defaultBoard();
+        renderBoard();
+        await saveState();
+      }
+      $("#prevYear").addEventListener("click",()=>changeYear(-1));
+      $("#nextYear").addEventListener("click",()=>changeYear(1));
+      $("#mobilePrevYear").addEventListener("click",()=>changeYear(-1));
+      $("#mobileNextYear").addEventListener("click",()=>changeYear(1));
+      async function clearCurrentBoard() {
+        if(!confirm("Bu yılın panosundaki her şeyi kaldırmak istiyor musun?"))return;
+        state.boards[year]=[];selectedBoardItemId=null;moveEnabledItemId=null;renderBoard();await saveState();
+      }
+      $("#clearBoard").addEventListener("click",clearCurrentBoard);
+      $("#mobileClearBoard").addEventListener("click",clearCurrentBoard);
+      $("#board").addEventListener("click",event=>{
+        if(event.target.closest("[data-id],.board-item-actions"))return;
+        selectedBoardItemId=null;
+        moveEnabledItemId=null;
+        renderBoardActions();
+      });
+      let boardResizeTimer;
+      addEventListener("resize",()=>{clearTimeout(boardResizeTimer);boardResizeTimer=setTimeout(renderBoard,120)},{passive:true});
+
+      $("#photoInput").addEventListener("change",async event=>{
+        const file=event.target.files&&event.target.files[0];
+        if(!file)return;
+        pendingPhoto="";
+        $("#addPhotoCard").disabled=true;
+        $("#addPhotoSticker").disabled=true;
+        $("#photoPreview").classList.add("hidden");
+        if(file.type&&!file.type.startsWith("image/")){notify("Lütfen bir görsel dosyası seç.");event.target.value="";return}
+        if(file.size>8*1024*1024){notify("Fotoğraf en fazla 8 MB olabilir.");event.target.value="";return}
+        try {
+          pendingPhoto=await compressImage(file);
+          $("#photoPreviewImage").src=pendingPhoto;
+          $("#photoFileName").textContent=file.name;
+          $("#photoPreview").classList.remove("hidden");
+          $("#addPhotoCard").disabled=false;
+          $("#addPhotoSticker").disabled=false;
+          notify("Fotoğraf hazır. Panoya ekleme biçimini seç.");
+        } catch(error) {
+          console.error("Fotoğraf okunamadı:",error);
+          pendingPhoto="";
+          event.target.value="";
+          notify("Fotoğraf açılamadı. JPG, PNG veya WEBP deneyebilirsin.");
+        }
+      });
+      function clearPhotoSelection() {
+        pendingPhoto="";
+        $("#photoInput").value="";
+        $("#photoPreviewImage").removeAttribute("src");
+        $("#photoFileName").textContent="";
+        $("#photoPreview").classList.add("hidden");
+        $("#addPhotoCard").disabled=true;
+        $("#addPhotoSticker").disabled=true;
+      }
+      $("#removePhoto").addEventListener("click",clearPhotoSelection);
+      function compressImage(file) {
+        return new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onerror=()=>reject(reader.error||new Error("Dosya okunamadı"));
+          reader.onload=()=>{
+            const image=new Image();
+            image.onerror=()=>reject(new Error("Görsel çözümlenemedi"));
+            image.onload=()=>{
+              const scale=Math.min(1,1400/Math.max(image.width,image.height));
+              const canvas=document.createElement("canvas");
+              canvas.width=Math.max(1,Math.round(image.width*scale));
+              canvas.height=Math.max(1,Math.round(image.height*scale));
+              const context=canvas.getContext("2d");
+              if(!context){reject(new Error("Görsel düzenleyici kullanılamıyor"));return}
+              context.drawImage(image,0,0,canvas.width,canvas.height);
+              resolve(canvas.toDataURL("image/jpeg",.78));
+            };
+            image.src=reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+      async function addPhoto(type) {
+        if(!pendingPhoto)return;
+        const items=getBoard();
+        const photo=pendingPhoto;
+        const item={id:makeId(),type,src:photo,caption:"Güzel bir anım",left:37,top:120+Math.round(Math.random()*80),rotate:Math.round(Math.random()*8-4)};
+        items.push(item);
+        $("#addPhotoCard").disabled=true;
+        $("#addPhotoSticker").disabled=true;
+        renderBoard();showPage("boardPage");
+        const saved=await saveState();
+        if(!saved){
+          state.boards[year]=items.filter(entry=>entry.id!==item.id);
+          renderBoard();showPage("studioPage");
+          if(pendingPhoto===photo){$("#addPhotoCard").disabled=false;$("#addPhotoSticker").disabled=false}
+          return;
+        }
+        if(pendingPhoto===photo)clearPhotoSelection();
+        notify(type==="photoSticker"?"Fotoğraf stickerı panoya eklendi.":"Fotoğraf panoya eklendi.");
+      }
+      $("#addPhotoCard").addEventListener("click",()=>addPhoto("image"));
+      $("#addPhotoSticker").addEventListener("click",()=>addPhoto("photoSticker"));
+      $$(".sticker-button").forEach(button=>button.addEventListener("click",()=>{
+        getBoard().push({id:makeId(),type:"sticker",text:button.dataset.sticker,left:45,top:160,rotate:Math.round(Math.random()*16-8)});
+        renderBoard();showPage("boardPage");saveState();notify("Sticker panoya eklendi.");
+      }));
+      $("#addNoteSticker").addEventListener("click",()=>{
+        const text=$("#noteStickerInput").value.trim();
+        if(!text){notify("Önce notunu yaz.");return}
+        getBoard().push({id:makeId(),type:"quote",text,left:42,top:145,rotate:Math.round(Math.random()*6-3)});
+        $("#noteStickerInput").value="";
+        renderBoard();showPage("boardPage");saveState();notify("Notun panoya iliştirildi.");
+      });
+
+      function findBook(id) {
+        return state.books.find(book=>book.id===id);
+      }
+      function renderBooks() {
+        const library=$("#bookLibrary");
+        library.innerHTML="";
+        if(!state.books.length){
+          const empty=document.createElement("div");
+          empty.className="book-empty";
+          empty.textContent="Henüz bir günlük kitabın yok. Kendine ait ilk kitabı oluşturup yazmaya başlayabilirsin.";
+          library.appendChild(empty);
+          return;
+        }
+        state.books.forEach(book=>{
+          const card=document.createElement("article");
+          card.className="book-card";
+          const cover=BOOK_COVERS[book.cover]||BOOK_COVERS.wine;
+          const coverText=contrastColor(cover);
+          card.style.setProperty("--book-cover",cover);
+          card.style.setProperty("--book-deep",blend(cover,"#000000",.28));
+          card.style.setProperty("--book-text",coverText);
+          card.style.setProperty("--book-muted",blend(cover,coverText,.73));
+          const icon=document.createElement("span");icon.className="book-icon";icon.textContent="✧";
+          const title=document.createElement("h3");title.textContent=book.title;
+          const updated=document.createElement("p");
+          updated.textContent=(isProtectedBook(book)?"Parola korumalı":"Parolasız kitap")+" · "+new Date(book.updatedAt||book.createdAt).toLocaleDateString("tr-TR");
+          const open=document.createElement("button");open.type="button";open.textContent="Kitabı aç";
+          open.addEventListener("click",()=>{
+            if(isProtectedBook(book))showBookModal("unlock",book.id);
+            else unlockJournalBook(book.id,"").catch(error=>{console.error("Günlük kitabı açılamadı:",error);notify("Günlük kitabı açılamadı.")});
+          });
+          const actions=document.createElement("div");actions.className="book-card-actions";
+          const remove=document.createElement("button");remove.type="button";remove.className="delete-book";remove.textContent="Sil";
+          remove.setAttribute("aria-label",book.title+" kitabını sil");
+          remove.addEventListener("click",event=>{event.stopPropagation();deleteJournalBook(book.id)});
+          actions.append(open,remove);
+          card.append(icon,title,updated,actions);
+          library.appendChild(card);
+        });
+      }
+      async function deleteJournalBook(bookId) {
+        const index=state.books.findIndex(book=>book.id===bookId);
+        if(index<0)return;
+        const [removed]=state.books.splice(index,1);
+        renderBooks();
+        if(!await saveState()){
+          state.books.splice(Math.min(index,state.books.length),0,removed);
+          renderBooks();
+          return;
+        }
+        notify("Günlük kitabı ve içindeki sayfalar silindi.");
+      }
+      function showBookModal(mode,bookId) {
+        bookDialogMode=mode;
+        selectedBookId=bookId||null;
+        const creating=mode==="create";
+        if(creating)$("#bookUsePassword").checked=false;
+        const passwordEnabled=$("#bookUsePassword").checked;
+        $("#bookModalTitle").textContent=creating?"Yeni günlük kitabı":"Günlük kitabının kilidini aç";
+        $("#bookModalDescription").textContent=creating
+          ?"Parola isteğe bağlıdır. Parola seçersen kitabın sayfaları şifrelenir; parolanı unutursan içerik kurtarılamaz."
+          :"Bu kitabın sayfalarını görmek için kitabı oluştururken belirlediğin parolayı gir.";
+        $("#bookNameLabel").classList.toggle("hidden",!creating);
+        $("#bookName").classList.toggle("hidden",!creating);
+        $("#bookName").required=creating;
+        $("#bookCoverLabel").classList.toggle("hidden",!creating);
+        $("#bookCover").classList.toggle("hidden",!creating);
+        $("#bookPasswordToggle").classList.toggle("hidden",!creating);
+        if(creating)$("#bookUsePassword").checked=false;
+        $("#bookPasswordLabel").classList.toggle("hidden",creating&&!passwordEnabled);
+        $("#bookPassword").classList.toggle("hidden",creating&&!passwordEnabled);
+        $("#bookPassword").required=!creating||passwordEnabled;
+        $("#bookConfirmLabel").classList.toggle("hidden",!creating);
+        $("#bookPasswordConfirm").classList.toggle("hidden",!creating||!passwordEnabled);
+        $("#bookPasswordConfirm").required=creating&&passwordEnabled;
+        $("#bookPassword").autocomplete=creating?"new-password":"current-password";
+        $("#bookPassword").placeholder=creating&&passwordEnabled?"En az 6 karakter":"Kitap parolası";
+        $("#bookSubmit").textContent=creating?"Kitabı oluştur":"Kilidi aç";
+        $("#bookForm").reset();
+        if(creating)$("#bookUsePassword").checked=false;
+        $("#bookModal").classList.add("open");
+        (creating?$("#bookName"):$("#bookPassword")).focus();
+      }
+      $("#bookUsePassword").addEventListener("change",()=>{
+        const enabled=$("#bookUsePassword").checked;
+        $("#bookPasswordLabel").classList.toggle("hidden",!enabled);
+        $("#bookPassword").classList.toggle("hidden",!enabled);
+        $("#bookPassword").required=enabled;
+        $("#bookConfirmLabel").classList.toggle("hidden",!enabled);
+        $("#bookPasswordConfirm").classList.toggle("hidden",!enabled);
+        $("#bookPasswordConfirm").required=enabled;
+        $("#bookModalDescription").textContent=enabled
+          ?"Bu kitabın sayfaları parolanla şifrelenir. Parolanı unutursan içerik kurtarılamaz."
+          :"Parola olmadan devam edebilirsin. Bu kitap yalnızca bu tarayıcıda saklanır.";
+      });
+      function isProtectedBook(book) {
+        return book.protected===true||(book.protected!==false&&!!(book.salt&&book.iv&&book.ciphertext));
+      }
+      async function createJournalBook(title,password,cover) {
+        const book={
+          id:makeId(),title,protected:!!password,createdAt:new Date().toISOString(),
+          updatedAt:new Date().toISOString(),cover:BOOK_COVERS[cover]?cover:"wine",paper:"cream"
+        };
+        if(password){
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          const key=await deriveKey(password,salt);
+          const iv=crypto.getRandomValues(new Uint8Array(12));
+          const content=new TextEncoder().encode(JSON.stringify({entries:{}}));
+          const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,content);
+          book.salt=bytesToBase64(salt);
+          book.iv=bytesToBase64(iv);
+          book.ciphertext=bytesToBase64(new Uint8Array(ciphertext));
+        }else book.entries={};
+        state.books.push(book);
+        if(!await saveState()){
+          state.books=state.books.filter(item=>item.id!==book.id);
+          return false;
+        }
+        return true;
+      }
+      async function unlockJournalBook(bookId,password) {
+        const book=findBook(bookId);
+        if(!book)throw new Error("Günlük kitabı bulunamadı");
+        const protectedBook=isProtectedBook(book);
+        let key=null,contents;
+        if(protectedBook){
+          key=await deriveKey(password,base64ToBytes(book.salt));
+          const plaintext=await crypto.subtle.decrypt({name:"AES-GCM",iv:base64ToBytes(book.iv)},key,base64ToBytes(book.ciphertext));
+          contents=JSON.parse(new TextDecoder().decode(plaintext));
+        }else contents={entries:book.entries||{}};
+        if(!contents||typeof contents.entries!=="object")throw new Error("Günlük içeriği okunamadı");
+        activeBookId=book.id;
+        activeBookKey=key;
+        activeBookEntries=contents.entries;
+        activeJournalDate=dayKey(today);
+        journalDirty=false;
+        $("#bookModal").classList.remove("open");
+        $("#bookLibrary").classList.add("hidden");
+        $("#booksHeader").classList.add("hidden");
+        $("#journalEditor").classList.add("open");
+        $("#lockBook").textContent=protectedBook?"Kitabı kilitle":"Günlüğü kapat";
+        renderJournal();
+      }
+      function renderJournal() {
+        const book=findBook(activeBookId);
+        if(!book)return;
+        $("#journalBookTitle").textContent=book.title;
+        const paper=JOURNAL_PAPERS.includes(book.paper)?book.paper:"cream";
+        book.paper=paper;
+        $("#journalPaper").dataset.paper=paper;
+        $("#journalPaperSelect").value=paper;
+        $("#journalDate").value=activeJournalDate;
+        $("#journalEntry").value=activeBookEntries[activeJournalDate]||"";
+        const history=$("#journalHistory");
+        history.innerHTML="";
+        const days=Object.keys(activeBookEntries).filter(key=>activeBookEntries[key].trim()).sort().reverse();
+        if(!days.length)return;
+        days.forEach(key=>{
+          const button=document.createElement("button");
+          const excerpt=activeBookEntries[key].replace(/\s+/g," ").trim();
+          button.textContent=key+" · "+excerpt.slice(0,90)+(excerpt.length>90?"…":"");
+          button.addEventListener("click",async()=>{
+            if(journalDirty&&!await saveJournal())return;
+            activeJournalDate=key;
+            renderJournal();
+          });
+          history.appendChild(button);
+        });
+      }
+      async function saveJournal(showMessage) {
+        clearTimeout(journalSaveTimer);
+        if(!activeBookId)return true;
+        const book=findBook(activeBookId);
+        if(!book)return false;
+        const protectedBook=isProtectedBook(book);
+        const entry=$("#journalEntry").value;
+        if(entry.trim())activeBookEntries[activeJournalDate]=entry;
+        else delete activeBookEntries[activeJournalDate];
+        try {
+          if(protectedBook){
+            if(!activeBookKey)return false;
+            const iv=crypto.getRandomValues(new Uint8Array(12));
+            const ciphertext=await crypto.subtle.encrypt(
+              {name:"AES-GCM",iv},activeBookKey,
+              new TextEncoder().encode(JSON.stringify({entries:activeBookEntries}))
+            );
+            book.iv=bytesToBase64(iv);
+            book.ciphertext=bytesToBase64(new Uint8Array(ciphertext));
+          }else book.entries=activeBookEntries;
+          book.updatedAt=new Date().toISOString();
+          if(!await saveState())return false;
+          journalDirty=false;
+          renderJournalHistoryOnly();
+          if(showMessage)notify(protectedBook?"Günlük sayfan şifrelenerek kaydedildi.":"Günlük sayfan kaydedildi.");
+          return true;
+        } catch(error) {
+          console.error("Günlük sayfası kaydedilemedi:",error);
+          notify("Günlük kaydedilemedi. Depolama alanını kontrol et.");
+          return false;
+        }
+      }
+      function renderJournalHistoryOnly() { renderJournal(); }
+      async function lockActiveBook(showMessage) {
+        if(!activeBookId)return true;
+        const protectedBook=isProtectedBook(findBook(activeBookId));
+        if(!await saveJournal(false))return false;
+        activeBookId=null;
+        activeBookKey=null;
+        activeBookEntries={};
+        journalDirty=false;
+        clearTimeout(journalSaveTimer);
+        $("#journalEditor").classList.remove("open");
+        $("#bookLibrary").classList.remove("hidden");
+        $("#booksHeader").classList.remove("hidden");
+        $("#journalBookTitle").textContent="";
+        $("#journalEntry").value="";
+        $("#journalHistory").innerHTML="";
+        renderBooks();
+        if(showMessage)notify(protectedBook?"Günlük kitabı kilitlendi.":"Günlük kapatıldı.");
+        return true;
+      }
+      $("#createBook").addEventListener("click",()=>showBookModal("create"));
+      $("#cancelBook").addEventListener("click",()=>$("#bookModal").classList.remove("open"));
+      $("#journalPaperSelect").addEventListener("change",async()=>{
+        const book=findBook(activeBookId);
+        if(!book)return;
+        const previous=book.paper||"cream";
+        const previousUpdated=book.updatedAt;
+        const selected=$("#journalPaperSelect").value;
+        book.paper=JOURNAL_PAPERS.includes(selected)?selected:"cream";
+        $("#journalPaper").dataset.paper=book.paper;
+        book.updatedAt=new Date().toISOString();
+        if(!await saveState()){
+          book.paper=previous;
+          book.updatedAt=previousUpdated;
+          $("#journalPaper").dataset.paper=previous;
+          $("#journalPaperSelect").value=previous;
+          return;
+        }
+        notify("Günlük sayfasının zemini kaydedildi.");
+      });
+      $("#bookForm").addEventListener("submit",async event=>{
+        event.preventDefault();
+        const password=$("#bookPassword").value;
+        try {
+          if(bookDialogMode==="create"){
+            const title=$("#bookName").value.trim();
+            if(!title){notify("Kitabına bir isim ver.");return}
+            const passwordEnabled=$("#bookUsePassword").checked;
+            const cover=$("#bookCover").value;
+            if(passwordEnabled&&!crypto.subtle){notify("Kitap şifrelemesi bu tarayıcıda desteklenmiyor.");return}
+            if(passwordEnabled&&password.length<6){notify("Kitap parolası en az 6 karakter olmalı.");return}
+            if(passwordEnabled&&password!==$("#bookPasswordConfirm").value){notify("Parolalar eşleşmiyor.");return}
+            if(!await createJournalBook(title,passwordEnabled?password:"",cover)){notify("Kitap kaydedilemedi. Depolama alanını kontrol et.");return}
+            $("#bookModal").classList.remove("open");
+            $("#bookForm").reset();
+            renderBooks();
+            notify(passwordEnabled?"Parolalı günlük kitabın oluşturuldu.":"Günlük kitabın oluşturuldu.");
+          } else {
+            if(!crypto.subtle){notify("Kitap şifrelemesi bu tarayıcıda desteklenmiyor.");return}
+            try{await unlockJournalBook(selectedBookId,password)}
+            catch(error){console.error("Günlük kitabı açılamadı:",error);notify("Parola yanlış veya kitap verisi okunamadı.");$("#bookPassword").value="";}
+          }
+        } catch(error) {
+          console.error("Günlük kitabı işlemi tamamlanamadı:",error);
+          notify("Kitap işlemi tamamlanamadı. Bu tarayıcıda şifreleme desteklenmiyor olabilir.");
+        }
+      });
+      $("#journalEntry").addEventListener("input",()=>{
+        journalDirty=true;
+        clearTimeout(journalSaveTimer);
+        journalSaveTimer=setTimeout(()=>saveJournal(false),700);
+      });
+      $("#journalDate").addEventListener("change",async()=>{
+        const nextDate=$("#journalDate").value||dayKey(today);
+        if(journalDirty&&!await saveJournal(false))return;
+        activeJournalDate=nextDate;
+        renderJournal();
+      });
+      $("#saveJournal").addEventListener("click",()=>saveJournal(true));
+      $("#lockBook").addEventListener("click",()=>lockActiveBook(true));
+      $("#backToBooks").addEventListener("click",()=>lockActiveBook(false));
+
+      function dayData(date) {
+        const key=dayKey(date);
+        if(!state.days[key])state.days[key]={note:"",mood:"",water:false,movement:false,medicines:[]};
+        return state.days[key];
+      }
+      function renderCalendar() {
+        const cursor=monthCursor;
+        $("#monthTitle").textContent=months[cursor.getMonth()]+" "+cursor.getFullYear();
+        const container=$("#calendarDays");
+        container.innerHTML="";
+        const firstWeekday=(new Date(cursor.getFullYear(),cursor.getMonth(),1).getDay()+6)%7;
+        const gridStart=new Date(cursor.getFullYear(),cursor.getMonth(),1-firstWeekday);
+        for(let i=0;i<42;i++){
+          const date=new Date(gridStart.getFullYear(),gridStart.getMonth(),gridStart.getDate()+i);
+          const button=document.createElement("button");
+          button.type="button";
+          button.className="calendar-day";
+          if(date.getMonth()!==cursor.getMonth())button.classList.add("outside");
+          if(dayKey(date)===dayKey(today))button.classList.add("today");
+          if(dayKey(date)===dayKey(selectedDate))button.classList.add("selected");
+          const number=document.createElement("span");number.textContent=date.getDate();button.appendChild(number);
+          const data=state.days[dayKey(date)];
+          if(data&&(data.note||data.mood||data.water||data.movement||(data.medicines&&data.medicines.length))){
+            const dot=document.createElement("i");dot.className="event-dot";button.appendChild(dot);
+          }
+          button.addEventListener("click",()=>{selectedDate=new Date(date);monthCursor=new Date(date.getFullYear(),date.getMonth(),1);loadDayPanel();renderCalendar()});
+          container.appendChild(button);
+        }
+        loadDayPanel();
+      }
+      function loadDayPanel() {
+        const data=dayData(selectedDate);
+        $("#selectedLong").textContent=selectedDate.toLocaleDateString("tr-TR",{weekday:"long",year:"numeric"});
+        $("#selectedTitle").textContent=selectedDate.getDate()+" "+months[selectedDate.getMonth()];
+        $("#dayNote").value=data.note||"";
+        $("#water").checked=!!data.water;
+        $("#movement").checked=!!data.movement;
+        selectedMood=data.mood||"";
+        $$(".mood").forEach(button=>button.classList.toggle("selected",button.dataset.mood===selectedMood));
+        renderMedicine(data.medicines||[]);
+      }
+      function renderMedicine(items) {
+        const list=$("#medicineList");list.innerHTML="";
+        items.forEach((item,index)=>{
+          const row=document.createElement("div");row.className="medicine-row";
+          const medicine=typeof item==="string"?{name:item,taken:false}:item;
+          const check=document.createElement("input");check.type="checkbox";check.checked=!!medicine.taken;check.setAttribute("aria-label","İlaç alındı olarak işaretle");
+          check.addEventListener("change",()=>{const current=dayData(selectedDate);current.medicines[index]={name:input.value,taken:check.checked}});
+          const input=document.createElement("input");input.type="text";input.maxLength=80;input.placeholder="İlaç adı / saat";input.value=medicine.name||"";
+          input.setAttribute("aria-label","İlaç adı ve saati");
+          input.addEventListener("input",()=>{const current=dayData(selectedDate);current.medicines[index]={name:input.value,taken:check.checked}});
+          const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","İlaç satırını kaldır");
+          remove.addEventListener("click",()=>{const current=dayData(selectedDate);current.medicines.splice(index,1);renderMedicine(current.medicines)});
+          row.append(check,input,remove);list.appendChild(row);
+        });
+      }
+      $$(".mood").forEach(button=>button.addEventListener("click",()=>{
+        selectedMood=button.dataset.mood;
+        $$(".mood").forEach(item=>item.classList.toggle("selected",item===button));
+      }));
+      $("#addMedicine").addEventListener("click",()=>{
+        const data=dayData(selectedDate);data.medicines.push({name:"",taken:false});renderMedicine(data.medicines);
+        const inputs=$$("#medicineList input[type=\"text\"]");inputs[inputs.length-1]?.focus();
+      });
+      $("#deleteDayNote").addEventListener("click",async()=>{
+        const key=dayKey(selectedDate);
+        const data=state.days[key];
+        const previousInput=$("#dayNote").value;
+        const previousNote=data&&data.note||"";
+        if(!previousInput&&!previousNote){notify("Bu gün için silinecek not yok.");return}
+        $("#dayNote").value="";
+        if(data)data.note="";
+        if(!await saveState()){
+          if(data)data.note=previousNote;
+          $("#dayNote").value=previousInput;
+          return;
+        }
+        renderCalendar();
+        notify("Günlük not silindi.");
+      });
+      $("#saveDay").addEventListener("click",async()=>{
+        const data=dayData(selectedDate);
+        data.note=$("#dayNote").value;
+        data.mood=selectedMood;
+        data.water=$("#water").checked;
+        data.movement=$("#movement").checked;
+        data.medicines=data.medicines.map(item=>typeof item==="string"?{name:item.trim(),taken:false}:{...item,name:item.name.trim()}).filter(item=>item.name);
+        const ok=await saveState();
+        if(ok){renderCalendar();notify("Günün ajandaya kaydedildi.");}
+      });
+      $("#prevMonth").addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()-1,1);selectedDate=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),Math.min(selectedDate.getDate(),new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,0).getDate()));renderCalendar()});
+      $("#nextMonth").addEventListener("click",()=>{monthCursor=new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,1);selectedDate=new Date(monthCursor.getFullYear(),monthCursor.getMonth(),Math.min(selectedDate.getDate(),new Date(monthCursor.getFullYear(),monthCursor.getMonth()+1,0).getDate()));renderCalendar()});
+      function refreshToday() {
+        const fresh=new Date();
+        if(dayKey(fresh)===dayKey(today))return;
+        const wasToday=dayKey(selectedDate)===dayKey(today);
+        today=fresh;
+        if(wasToday){selectedDate=new Date(fresh.getFullYear(),fresh.getMonth(),fresh.getDate());monthCursor=new Date(fresh.getFullYear(),fresh.getMonth(),1);}
+        renderCalendar();
+      }
+      addEventListener("focus",refreshToday);
+      document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshToday()});
+      (function scheduleMidnightRefresh(){
+        const next=new Date();
+        next.setHours(24,0,1,0);
+        setTimeout(()=>{refreshToday();scheduleMidnightRefresh()},next.getTime()-Date.now());
+      })();
+
+      async function deriveKey(password,salt) {
+        const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+        return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:PBKDF2_ITERATIONS,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+      }
+      function openPrivacyModal() {
+        const hasVault=!!localStorage.getItem(VAULT_KEY);
+        if(hasVault){lockApp().then(()=>notify("Ajandan kilitlendi."));return}
+        $("#privacyModal").classList.add("open");
+        $("#passwordConfirm").classList.remove("hidden");
+        $("#passwordConfirm").required=true;
+        $("#passwordInput").value="";
+        $("#passwordConfirm").value="";
+      }
+      $("#privacyButton").addEventListener("click",openPrivacyModal);
+      $("#mobilePrivacy").addEventListener("click",openPrivacyModal);
+      $("#cancelPrivacy").addEventListener("click",()=>$("#privacyModal").classList.remove("open"));
+      $("#privacyForm").addEventListener("submit",async event=>{
+        event.preventDefault();
+        const password=$("#passwordInput").value,confirmation=$("#passwordConfirm").value;
+        if(password.length<6){notify("Parola en az 6 karakter olmalı.");return}
+        if(password!==confirmation){notify("Parolalar eşleşmiyor.");return}
+        if(!crypto.subtle){notify("Şifreleme bu tarayıcıda kullanılamıyor. Sayfayı HTTPS üzerinden açmayı dene.");return}
+        try{
+          await saveQueue;
+          const salt=crypto.getRandomValues(new Uint8Array(16));
+          cryptoKey=await deriveKey(password,salt);
+          const iv=crypto.getRandomValues(new Uint8Array(12));
+          const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},cryptoKey,new TextEncoder().encode(JSON.stringify(state)));
+          localStorage.setItem(VAULT_KEY,JSON.stringify({salt:bytesToBase64(salt),iv:bytesToBase64(iv),ciphertext:bytesToBase64(new Uint8Array(ciphertext)),iterations:PBKDF2_ITERATIONS}));
+          localStorage.removeItem(DATA_KEY);
+          $("#privacyModal").classList.remove("open");
+          notify("Ajanda verilerin şifrelenerek saklanıyor.");
+        }catch(error){cryptoKey=null;console.error("Şifreleme açılamadı:",error);notify("Şifreleme açılamadı. Depolama alanını kontrol et.");}
+      });
+      async function unlock(password) {
+        const vault=JSON.parse(localStorage.getItem(VAULT_KEY));
+        const key=await deriveKey(password,base64ToBytes(vault.salt));
+        const decrypted=await crypto.subtle.decrypt({name:"AES-GCM",iv:base64ToBytes(vault.iv)},key,base64ToBytes(vault.ciphertext));
+        const nextState=JSON.parse(new TextDecoder().decode(decrypted));
+        if(!nextState||typeof nextState!=="object"||!nextState.boards||!nextState.days)throw new Error("Şifreli veri biçimi geçersiz");
+        if(!Array.isArray(nextState.books))nextState.books=[];
+        state=nextState;cryptoKey=key;
+        if(!state.theme)state.theme={...PALETTES.classic};
+        applyPalette(state.theme,false);
+        $("#lockScreen").classList.remove("open");app.classList.remove("hidden");
+        renderBoard();renderCalendar();renderProfile();
+      }
+      async function lockApp() {
+        if(!localStorage.getItem(VAULT_KEY))return;
+        if(activeBookId&&!await lockActiveBook(false))return;
+        await saveQueue;
+        app.classList.add("hidden");$("#lockScreen").classList.add("open");$("#unlockPassword").value="";
+        cryptoKey=null;state={boards:{},days:{},books:[]};
+        renderBoard();renderCalendar();
+      }
+      $("#unlockForm").addEventListener("submit",async event=>{
+        event.preventDefault();
+        try{await unlock($("#unlockPassword").value);notify("Ajandan açıldı.");}
+        catch(error){console.error("Ajanda açılamadı:",error);notify("Parola yanlış ya da şifreli veri okunamadı.");$("#unlockPassword").value="";}
+      });
+
+      try{
+        const vault=localStorage.getItem(VAULT_KEY);
+        if(vault){app.classList.add("hidden");$("#lockScreen").classList.add("open");}
+        else{
+          const saved=localStorage.getItem(DATA_KEY);
+          if(saved){const parsed=JSON.parse(saved);if(parsed&&parsed.boards&&parsed.days)state=parsed;}
+        }
+      }catch(error){console.error("Ajanda verileri okunamadı:",error);notify("Kayıtlı veriler okunamadı.");}
+      if(!Array.isArray(state.books))state.books=[];
+      if(!state.theme)state.theme={...PALETTES.classic};
+      applyPalette(state.theme,false);
+      if(!state.boards[year])state.boards[year]=defaultBoard();
+      renderBoard();
+      renderCalendar();
+      renderProfile();
+      if(!localStorage.getItem(VAULT_KEY))saveState();
+    })();
+  </script>
+</body>
+</html>
